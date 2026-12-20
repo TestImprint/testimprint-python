@@ -4,22 +4,24 @@
 
 See which checkout test needed a retry, distinguish an expected failure from a skip, and keep parameterized cases separate. The plugin runs inside pytest and writes one JSON file on the controller, even with multiple workers. Uploading is a separate, optional command.
 
-**1.0.0rc1** · Release candidate for 1.0.0 · Python 3.10 or later · pytest 9.0.3 or later in the 9.x series
+**1.0.0rc2** · Release candidate for 1.0.0 · Python 3.10 or later · pytest 9.0.3 or later in the 9.x series
 
-## Upgrade from 0.1.0
+## Upgrade from 0.1.0 or RC1
+
+RC2 raises the minimum pytest version to 9.0.3 for the [temporary directory security fix](https://osv.dev/vulnerability/PYSEC-2026-1845). If your project pins pytest 8.4 or 9.0.0–9.0.2, update the pin and check your other plugins against pytest 9 before adopting RC2.
 
 Install the source checkout or the local wheel in a fresh virtual environment. Check the installed version before switching your CI job.
 
 ```sh
-python -m pip install ./testimprint_pytest-1.0.0rc1-py3-none-any.whl
+python -m pip install ./testimprint_pytest-1.0.0rc2-py3-none-any.whl
 testimprint-pytest --version
 ```
 
-The existing pytest options, identity algorithm, JSON report and upload destinations remain compatible. Preserve your namespace, project, pytest root and parameter order. The uploader now rejects duplicate JSON keys, unexpected diagnostic fields and inconsistent retry histories before it connects. Use the original file produced by the plugin for delivery retries. Test failures still determine the pytest exit code separately from upload success.
+The existing pytest options, identity algorithm, JSON report and upload destinations remain compatible. Preserve your namespace, project, pytest root and parameter order. Since RC1, the uploader rejects duplicate JSON keys, unexpected diagnostic fields and inconsistent retry histories before it connects. Use the original file produced by the plugin for delivery retries. Test failures still determine the pytest exit code separately from upload success.
 
 ## Run the checkout demo
 
-Use a fresh virtual environment. From the [source checkout](https://github.com/TestImprint/testimprint-python/tree/v1.0.0-rc.1), run these commands. No TestImprint account or browser is needed.
+Use a fresh virtual environment. From the [source checkout](https://github.com/TestImprint/testimprint-python/tree/v1.0.0-rc.2), run these commands. No TestImprint account or browser is needed.
 
 ```sh
 python -m pip install ".[demo]"

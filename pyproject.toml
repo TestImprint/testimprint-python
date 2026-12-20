@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "testimprint-pytest"
-version = "1.0.0rc1"
+version = "1.0.0rc2"
 description = "Record a local TestImprint report from pytest, including retries and parallel workers."
 readme = "README.md"
 license = "MIT"
