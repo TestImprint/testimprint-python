@@ -72,6 +72,36 @@ def test_real_checkout_and_workers(tmp_path):
     ]
 
 
+def test_retry_after_call_and_teardown_failures(tmp_path):
+    (tmp_path / "test_checkout.py").write_text(
+        textwrap.dedent("""
+        import pytest
+
+        attempts = 0
+
+        @pytest.fixture
+        def checkout():
+            global attempts
+            attempts += 1
+            yield attempts
+            if attempts == 1:
+                raise RuntimeError("temporary teardown failure")
+
+        @pytest.mark.flaky(reruns=1)
+        def test_checkout(checkout):
+            assert checkout == 2
+    """)
+    )
+    output = tmp_path / "retry.json"
+    run(tmp_path, "--testimprint-report", output)
+    payload, _, count = read_report(output)
+    assert count == 1
+    (case,) = json.loads(payload)["results"]
+    assert case["status"] == "passed" and case["retries"] == 1
+    assert [a["status"] for a in case["attempts"]] == ["error", "passed"]
+    assert case["attempts"][0]["message"] == "pytest teardown failed"
+
+
 def test_errors_and_private_data(tmp_path):
     (tmp_path / "test_private_filename.py").write_text(
         textwrap.dedent("""

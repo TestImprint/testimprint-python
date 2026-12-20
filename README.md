@@ -10,6 +10,8 @@ See which checkout test needed a retry, distinguish an expected failure from a s
 
 RC2 raises the minimum pytest version to 9.0.3 for the [temporary directory security fix](https://osv.dev/vulnerability/PYSEC-2026-1845). If your project pins pytest 8.4 or 9.0.0–9.0.2, update the pin and check your other plugins against pytest 9 before adopting RC2.
 
+If you use reruns, upgrade `pytest-rerunfailures` to 16.7 or later in the 16.x series. [Version 16.7](https://pypi.org/project/pytest-rerunfailures/16.7/#changelog) fixes the pytest exit status when a test and its teardown both fail on the first attempt and the retry passes. The `demo` extra includes this requirement.
+
 Install the source checkout or the local wheel in a fresh virtual environment. Check the installed version before switching your CI job.
 
 ```sh
@@ -97,7 +99,7 @@ In CI, keep credentials out of the test environment. Run the upload from a trust
 | --- | --- |
 | Python and pytest | Python 3.10+, pytest 9.0.3 through 9.x |
 | Parallel workers | pytest-xdist 3.8+ through 3.x with the usual load scheduler |
-| Reruns | pytest-rerunfailures 16.x |
+| Reruns | pytest-rerunfailures 16.7 through 16.x |
 | Destinations | Local JSON, approved Cloud workspace, local self-hosted server |
 
 The reporter handles ordinary pytest tests and parameterization. Avoid repeated collection of the same item, `--dist=each`, subtests and custom runtest protocols. They can produce duplicate phases or incomplete histories, which the reporter rejects.
