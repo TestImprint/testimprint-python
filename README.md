@@ -4,11 +4,22 @@
 
 See which checkout test needed a retry, distinguish an expected failure from a skip, and keep parameterized cases separate. The plugin runs inside pytest and writes one JSON file on the controller, even with multiple workers. Uploading is a separate, optional command.
 
-**Developer preview · v0.1.0** · Python 3.10 or later · pytest 8.4 or 9
+**1.0.0rc1** · Release candidate for 1.0.0 · Python 3.10 or later · pytest 8.4 or 9
+
+## Upgrade from 0.1.0
+
+Install the source checkout or the local wheel in a fresh virtual environment. Check the installed version before switching your CI job.
+
+```sh
+python -m pip install ./testimprint_pytest-1.0.0rc1-py3-none-any.whl
+testimprint-pytest --version
+```
+
+The existing pytest options, identity algorithm, JSON report and upload destinations remain compatible. Preserve your namespace, project, pytest root and parameter order. The uploader now rejects duplicate JSON keys, unexpected diagnostic fields and inconsistent retry histories before it connects. Use the original file produced by the plugin for delivery retries. Test failures still determine the pytest exit code separately from upload success.
 
 ## Run the checkout demo
 
-Use a fresh virtual environment. From the [source checkout](https://github.com/TestImprint/testimprint-python), run these commands. No TestImprint account or browser is needed.
+Use a fresh virtual environment. From the [source checkout](https://github.com/TestImprint/testimprint-python/tree/v1.0.0-rc.1), run these commands. No TestImprint account or browser is needed.
 
 ```sh
 python -m pip install ".[demo]"
@@ -80,17 +91,17 @@ In CI, keep credentials out of the test environment. Run the upload from a trust
 
 ## Compatibility and support
 
-| Component | Supported preview |
+| Component | Candidate scope |
 | --- | --- |
 | Python and pytest | Python 3.10+, pytest 8.4 through 9.x |
 | Parallel workers | pytest-xdist 3.8+ through 3.x with the usual load scheduler |
 | Reruns | pytest-rerunfailures 16.x |
 | Destinations | Local JSON, approved Cloud workspace, local self-hosted server |
 
-The preview handles ordinary pytest tests and parameterization. Avoid repeated collection of the same item, `--dist=each`, subtests and custom runtest protocols. They can produce duplicate phases or incomplete histories, which the reporter rejects. The preview's schema and CLI may change between releases.
+The reporter handles ordinary pytest tests and parameterization. Avoid repeated collection of the same item, `--dist=each`, subtests and custom runtest protocols. They can produce duplicate phases or incomplete histories, which the reporter rejects.
 
 To test from source, install the demo extras, then run `python -m pytest -q`. The tests use subprocesses, loopback HTTP and simulated Cloud responses. To build a wheel and source distribution, run `uv build`.
 
-[Report a bug](https://github.com/TestImprint/testimprint-python/issues) with a synthetic example, operating system, Python and pytest versions and relevant plugin versions. Remove credentials and customer data. Support is best effort during the preview.
+[Report a bug](https://github.com/TestImprint/testimprint-python/issues) with a synthetic example, operating system, Python and pytest versions and relevant plugin versions. Remove credentials and customer data. Support for this candidate is best effort.
 
 [MIT license](LICENSE) · [TestImprint](https://testimprint.com) · [More examples](https://github.com/TestImprint/examples)

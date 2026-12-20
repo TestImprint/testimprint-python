@@ -134,3 +134,59 @@ def test_invalid_artifact(artifact, monkeypatch):
     monkeypatch.setattr(upload, "MAX_BYTES", 8)
     with pytest.raises(ReportError, match="exceeds"):
         upload.read_report(artifact)
+
+
+@pytest.mark.parametrize(
+    "fields",
+    [
+        {"status": "invalid"},
+        {"title": "test_case[actual parameter]"},
+        {"duration": True},
+        {"dataset": "sensitive"},
+        {"errorMessage": "sensitive traceback"},
+        {"properties": [{"name": "extra", "value": "sensitive output"}]},
+        {"properties": [{"name": "pytest.worker", "value": "sensitive"}]},
+        {"properties": [{"name": "pytest.outcome", "value": "passed", "trace": "sensitive"}]},
+        {"retries": 1, "attempts": [{"status": "failed", "duration": 10}]},
+        {
+            "retries": 1,
+            "duration": 10,
+            "attempts": [
+                {"status": "failed", "duration": 1, "message": "sensitive"},
+                {"status": "passed", "duration": 10},
+            ],
+        },
+        {
+            "retries": 1,
+            "duration": 10,
+            "attempts": [
+                {"status": "failed", "duration": 1},
+                {"status": "failed", "duration": 10},
+            ],
+        },
+    ],
+)
+def test_rejects_unexpected_result_data_before_connecting(artifact, fields):
+    data = json.loads(artifact.read_bytes())
+    data["results"][0].update(fields)
+    artifact.write_text(json.dumps(data))
+    with patch.object(upload.http.client, "HTTPSConnection") as https:
+        with pytest.raises(ReportError, match="Invalid pytest result"):
+            upload.upload(artifact, None)
+        https.assert_not_called()
+
+
+def test_duplicate_json_fields_are_rejected_before_upload(artifact):
+    artifact.write_bytes(b'{"reportId":"old",' + artifact.read_bytes()[1:])
+    with pytest.raises(ReportError, match="Duplicate"):
+        upload.read_report(artifact)
+
+
+def test_cli_version_matches_installed_distribution(monkeypatch, capsys):
+    from importlib.metadata import version
+
+    monkeypatch.setattr(sys, "argv", ["testimprint-pytest", "--version"])
+    with pytest.raises(SystemExit) as exc:
+        upload.main()
+    assert exc.value.code == 0
+    assert capsys.readouterr().out.strip() == version("testimprint-pytest")

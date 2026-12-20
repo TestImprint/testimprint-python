@@ -4,14 +4,14 @@ build-backend = "hatchling.build"
 
 [project]
 name = "testimprint-pytest"
-version = "0.1.0"
+version = "1.0.0rc1"
 description = "Record a local TestImprint report from pytest, including retries and parallel workers."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.10"
 dependencies = ["pytest>=8.4,<10"]
-classifiers = ["Development Status :: 3 - Alpha", "Framework :: Pytest", "Programming Language :: Python :: 3"]
+classifiers = ["Development Status :: 4 - Beta", "Framework :: Pytest", "Programming Language :: Python :: 3"]
 
 [project.optional-dependencies]
 demo = ["pytest-xdist>=3.8,<4", "pytest-rerunfailures>=16,<17"]

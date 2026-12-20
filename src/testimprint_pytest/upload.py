@@ -6,11 +6,89 @@ import json
 import os
 import re
 import sys
+from importlib.metadata import version
 from pathlib import Path
 
-from .report import MAX_BYTES, MAX_TESTS, REPORT_ID, ReportError
+from .report import MAX_ATTEMPTS, MAX_BYTES, MAX_TESTS, REPORT_ID, ReportError
 
 CLOUD = "app.testimprint.com"
+MESSAGES = {
+    "error": ("pytest setup failed", "pytest teardown failed"),
+    "failed": ("pytest call failed",),
+    "passed": (),
+    "skipped": (),
+}
+
+
+def unique_object(pairs):
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ReportError("Duplicate JSON fields in the report.")
+    return result
+
+
+def valid_duration(value):
+    return type(value) is int and 0 <= value <= 604_800_000
+
+
+def validate_result(result):
+    """Limit uploads to fields and diagnostic values the local plugin can emit."""
+    invalid = ReportError("Invalid pytest result or unexpected diagnostic data.")
+    status = result.get("status")
+    title = result.get("title")
+    suffix = result["testId"][7:17]
+    if status not in ("passed", "failed", "skipped", "error"):
+        raise invalid
+    if not isinstance(title, str) or not re.fullmatch(
+        rf"(?:test[a-zA-Z0-9_]{{0,140}}|pytest case)(?: \[case {suffix}\])?", title
+    ):
+        raise invalid
+    if "dataset" in result and result["dataset"] != "case:" + suffix:
+        raise invalid
+    if "duration" in result and not valid_duration(result["duration"]):
+        raise invalid
+    if "errorMessage" in result and result["errorMessage"] not in MESSAGES[status]:
+        raise invalid
+    props = result.get("properties", [])
+    if not isinstance(props, list) or len(props) > 2:
+        raise invalid
+    names = set()
+    for prop in props:
+        if not isinstance(prop, dict) or set(prop) != {"name", "value"}:
+            raise invalid
+        name, value = prop["name"], prop["value"]
+        if not isinstance(name, str) or not isinstance(value, str) or name in names:
+            raise invalid
+        names.add(name)
+        if name == "pytest.outcome":
+            if value not in (status, "xfail", "xpass", "xpass-strict"):
+                raise invalid
+        elif name != "pytest.worker" or not re.fullmatch(r"gw[0-9]{1,8}", value):
+            raise invalid
+    retries = result.get("retries", 0)
+    if type(retries) is not int or not 0 <= retries < MAX_ATTEMPTS:
+        raise invalid
+    attempts = result.get("attempts", [])
+    # Skips can only occur as the final outcome and have no wire representation
+    # inside attempts. The reporter omits history entirely for single runs.
+    expected = retries + (status != "skipped") if retries else 0
+    if not isinstance(attempts, list) or len(attempts) != expected:
+        raise invalid
+    for i, attempt in enumerate(attempts):
+        if (
+            not isinstance(attempt, dict)
+            or set(attempt) - {"status", "duration", "message"}
+            or not valid_duration(attempt.get("duration"))
+            or attempt.get("status") not in ("failed", "error", "passed")
+            or (i < retries and attempt["status"] == "passed")
+        ):
+            raise invalid
+        if "message" in attempt and attempt["message"] not in MESSAGES[attempt["status"]]:
+            raise invalid
+        if i == retries and (
+            attempt["status"] != status or attempt["duration"] != result.get("duration")
+        ):
+            raise invalid
 
 
 def read_report(path):
@@ -20,7 +98,7 @@ def read_report(path):
         payload = stream.read(MAX_BYTES + 1)
     if len(payload) > MAX_BYTES:
         raise ReportError("Report exceeds 10 MiB.")
-    data = json.loads(payload)
+    data = json.loads(payload.decode("utf-8"), object_pairs_hook=unique_object)
     if not isinstance(data, dict) or set(data) - {
         "reportId",
         "framework",
@@ -28,6 +106,9 @@ def read_report(path):
         "results",
     }:
         raise ReportError("Expected a TestImprint pytest report.")
+    project = data.get("projectName", "")
+    if not isinstance(project, str) or len(project.encode()) > 100:
+        raise ReportError("Invalid project name.")
     report_id = data.get("reportId")
     if not isinstance(report_id, str) or not REPORT_ID.fullmatch(report_id):
         raise ReportError("Missing or invalid report ID.")
@@ -59,6 +140,7 @@ def read_report(path):
             }
         ):
             raise ReportError("Expected unique pytest results without raw diagnostics.")
+        validate_result(result)
         ids.add(result["testId"])
     return payload, report_id, len(ids)
 
@@ -100,7 +182,11 @@ def upload(path, local_port):
             }.get(response.status, "")
             raise ReportError(f"Upload rejected (HTTP {response.status}).{hint}")
         try:
-            receipt = json.loads(response.read(4 * 1024 * 1024))
+            limit = 4 * 1024 * 1024
+            body = response.read(limit + 1)
+            if len(body) > limit:
+                raise ValueError("Receipt too large")
+            receipt = json.loads(body.decode("utf-8"), object_pairs_hook=unique_object)
         except (ValueError, RecursionError):
             raise ReportError("Unconfirmed upload. Check the workspace before retrying.") from None
         if (
@@ -119,6 +205,7 @@ def upload(path, local_port):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument("--version", action="version", version=version("testimprint-pytest"))
     parser.add_argument("command", choices=["upload"])
     parser.add_argument("report", type=Path)
     target = parser.add_mutually_exclusive_group(required=True)

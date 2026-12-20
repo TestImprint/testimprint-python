@@ -9,6 +9,8 @@ from pathlib import Path
 
 import pytest
 
+from testimprint_pytest.upload import read_report
+
 DEMO = Path(__file__).resolve().parents[1] / "examples/test_checkout.py"
 
 
@@ -50,6 +52,7 @@ def test_real_checkout_and_workers(tmp_path):
         assert "3 passed, 2 skipped, 1 retry" in text and "Nothing uploaded" in text
         data = json.loads(output.read_bytes())
         assert data["framework"] == "custom"
+        assert read_report(output) == (output.read_bytes(), data["reportId"], 5)
         reports.append(data)
         rows = data["results"]
         assert len({row["testId"] for row in rows}) == 5
