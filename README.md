@@ -4,7 +4,7 @@
 
 See which checkout test needed a retry, distinguish an expected failure from a skip, and keep parameterized cases separate. The plugin runs inside pytest and writes one JSON file on the controller, even with multiple workers. Uploading is a separate, optional command.
 
-**1.0.0rc1** · Release candidate for 1.0.0 · Python 3.10 or later · pytest 8.4 or 9
+**1.0.0rc1** · Release candidate for 1.0.0 · Python 3.10 or later · pytest 9.0.3 or later in the 9.x series
 
 ## Upgrade from 0.1.0
 
@@ -93,7 +93,7 @@ In CI, keep credentials out of the test environment. Run the upload from a trust
 
 | Component | Candidate scope |
 | --- | --- |
-| Python and pytest | Python 3.10+, pytest 8.4 through 9.x |
+| Python and pytest | Python 3.10+, pytest 9.0.3 through 9.x |
 | Parallel workers | pytest-xdist 3.8+ through 3.x with the usual load scheduler |
 | Reruns | pytest-rerunfailures 16.x |
 | Destinations | Local JSON, approved Cloud workspace, local self-hosted server |
