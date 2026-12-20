@@ -1,0 +1,104 @@
+{
+  "framework": "custom",
+  "reportId": "pytest:synthetic-checkout",
+  "results": [
+    {
+      "testId": "pytest:1fc2d2337b9bf13c28d3b127f56815e24367cfbe38ff5d75283ca90eb96056ad",
+      "title": "test_shipping_quote",
+      "status": "passed",
+      "duration": 0,
+      "retries": 1,
+      "properties": [
+        {
+          "name": "pytest.outcome",
+          "value": "passed"
+        },
+        {
+          "name": "pytest.worker",
+          "value": "gw1"
+        }
+      ],
+      "attempts": [
+        {
+          "status": "failed",
+          "duration": 0,
+          "message": "pytest call failed"
+        },
+        {
+          "status": "passed",
+          "duration": 0
+        }
+      ]
+    },
+    {
+      "testId": "pytest:7cf095533ef236b4881ce40c4b459fcd82e1b72888f92bf1af49ba7bbdb401f1",
+      "title": "test_shipping [case 7cf095533e]",
+      "status": "passed",
+      "duration": 0,
+      "retries": 0,
+      "properties": [
+        {
+          "name": "pytest.outcome",
+          "value": "passed"
+        },
+        {
+          "name": "pytest.worker",
+          "value": "gw0"
+        }
+      ],
+      "dataset": "case:7cf095533e"
+    },
+    {
+      "testId": "pytest:86c6aa94899ade28caae36e5ea1edc54c17d91a51eb75362d1f7208764ddbe49",
+      "title": "test_shipping [case 86c6aa9489]",
+      "status": "passed",
+      "duration": 0,
+      "retries": 0,
+      "properties": [
+        {
+          "name": "pytest.outcome",
+          "value": "passed"
+        },
+        {
+          "name": "pytest.worker",
+          "value": "gw0"
+        }
+      ],
+      "dataset": "case:86c6aa9489"
+    },
+    {
+      "testId": "pytest:c0650136c82bf6cfa4a128051f1acac5e2a8d86921529d832e38b718cc384986",
+      "title": "test_international_duties",
+      "status": "skipped",
+      "duration": 0,
+      "retries": 0,
+      "properties": [
+        {
+          "name": "pytest.outcome",
+          "value": "skipped"
+        },
+        {
+          "name": "pytest.worker",
+          "value": "gw1"
+        }
+      ]
+    },
+    {
+      "testId": "pytest:f5c99be53ea8d7b3a9e4d01307a20f03c5187b5703a7ec29bf15305cced9f317",
+      "title": "test_coupon",
+      "status": "skipped",
+      "duration": 0,
+      "retries": 0,
+      "properties": [
+        {
+          "name": "pytest.outcome",
+          "value": "xfail"
+        },
+        {
+          "name": "pytest.worker",
+          "value": "gw1"
+        }
+      ]
+    }
+  ]
+}

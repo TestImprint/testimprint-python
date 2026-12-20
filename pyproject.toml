@@ -1,0 +1,40 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "testimprint-pytest"
+version = "0.1.0"
+description = "Record a local TestImprint report from pytest, including retries and parallel workers."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+dependencies = ["pytest>=8.4,<10"]
+classifiers = ["Development Status :: 3 - Alpha", "Framework :: Pytest", "Programming Language :: Python :: 3"]
+
+[project.optional-dependencies]
+demo = ["pytest-xdist>=3.8,<4", "pytest-rerunfailures>=16,<17"]
+
+[project.urls]
+Homepage = "https://testimprint.com"
+Repository = "https://github.com/TestImprint/testimprint-python"
+Issues = "https://github.com/TestImprint/testimprint-python/issues"
+
+[project.entry-points.pytest11]
+testimprint = "testimprint_pytest.plugin"
+
+[project.scripts]
+testimprint-pytest = "testimprint_pytest.upload:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/testimprint_pytest"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/src", "/tests", "/examples", "/LICENSE", "/README.md", "/pyproject.toml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 99
